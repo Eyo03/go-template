@@ -1,0 +1,92 @@
+version: '3'
+services:
+
+  pluk-ps-kafka1:
+    build: .
+    container_name: pluk-ps-kafka1
+    environment:
+      KAFKA_BOOTSTRAP_SERVER: 'kafka'
+      KAFKA_TOPIC: "client-create"
+      KAFKA_GROUP_ID: "group-1"
+      KAFKA_OFFSET_RESET: "earliest"
+      APPEND_TO_ORIG_MESSAGE_KEY: "clientCreate"
+      APPEND_TO_ORIG_MESSAGE_VALUE: "completed client create task"
+      KAFKA_COMPLETE_TOPIC: "client-create-complete"
+    networks:
+      - kafka-docker-network
+
+  pluk-ps-kafka2:
+    build: .
+    container_name: pluk-ps-kafka2
+    environment:
+      KAFKA_BOOTSTRAP_SERVER: 'kafka'
+      KAFKA_TOPIC: "receipting"
+      KAFKA_GROUP_ID: "group-1"
+      KAFKA_OFFSET_RESET: "earliest"
+      APPEND_TO_ORIG_MESSAGE_KEY: "completeReceipting"
+      APPEND_TO_ORIG_MESSAGE_VALUE: "completed receipting tasks"
+      KAFKA_COMPLETE_TOPIC: "receipting-complete"
+    networks:
+      - kafka-docker-network
+  
+  pluk-ps-kafka3:
+    build: .
+    container_name: pluk-ps-kafka3
+    environment:
+      KAFKA_BOOTSTRAP_SERVER: 'kafka'
+      KAFKA_TOPIC: "policy-creation"
+      KAFKA_GROUP_ID: "group-1"
+      KAFKA_OFFSET_RESET: "earliest"
+      APPEND_TO_ORIG_MESSAGE_KEY: "completePolicyCreate"
+      APPEND_TO_ORIG_MESSAGE_VALUE: "completed policy creation tasks"
+      KAFKA_COMPLETE_TOPIC: "policy-creation-complete"
+    networks:
+      - kafka-docker-network
+
+
+  # pluk-ps-kafka:
+  #   build: .
+  #   container_name: pluk-ps-kafka
+  #   environment:
+  #     KAFKA_BOOTSTRAP_SERVER: 'kafka'
+  #     KAFKA_TOPIC: "url-generate1"
+  #     KAFKA_GROUP_ID: "group-1"
+  #     KAFKA_OFFSET_RESET: "earliest"
+  #   networks:
+  #     - kafka-docker-network
+
+  # zookeeper:
+  #   image: wurstmeister/zookeeper
+  #   ports:
+  #     - "2181:2181"
+  #   networks:
+  #     - kafka-docker-network
+  # kafka:
+  #   image: wurstmeister/kafka
+  #   depends_on:
+  #     - zookeeper
+  #   ports:
+  #     - "9092:9092"
+  #   environment:
+  #     KAFKA_ADVERTISED_HOST_NAME: kafka
+  #     KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+  #     KAFKA_ADVERTISED_LISTENERS: INSIDE://:9092
+  #     KAFKA_LISTENERS: INSIDE://:9092
+  #     KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT
+  #     KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+  #     # KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+  #     KAFKA_CREATE_TOPICS: "url-generate:1:1"
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   networks:
+  #     - kafka-docker-network
+  kafkacat:
+    image: confluentinc/cp-kafkacat
+    command: tail -f /dev/null
+    networks:
+      - kafka-docker-network
+
+networks:
+  kafka-docker-network:
+    name: kafka-network
+  
